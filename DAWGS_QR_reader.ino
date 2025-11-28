@@ -1,8 +1,11 @@
 #include <Arduino.h>
 #include <ESP32QRCodeReader.h>
 
+#include "HardwareSerial.h"   //ny
+
 #define CAMERA_MODEL_AI_THINKER
 
+HardwareSerial camSerial(1); //ny
 
 ESP32QRCodeReader reader{CAMERA_MODEL_AI_THINKER};
 
@@ -19,11 +22,18 @@ void onQrCodeTask(void *pvParameters)
       {
         Serial.print("Payload: ");
         Serial.println((const char *)qrCodeData.payload);
+
+
+        camSerial.println((const char *)qrCodeData.payload);  //ny
       }
       else
       {
         Serial.print("Invalid: ");
         Serial.println((const char *)qrCodeData.payload);
+
+
+        camSerial.println("INVALID"); //ny
+        
       }
     }
     vTaskDelay(100 / portTICK_PERIOD_MS);
@@ -32,8 +42,11 @@ void onQrCodeTask(void *pvParameters)
 
 void setup()
 {
-  Serial.begin(115200);
+  Serial.begin(115200);  //modifierad
   Serial.println();
+
+
+  camSerial.begin(115200, SERIAL_8N1, -1, 2); //ny
 
   reader.setup();
 
